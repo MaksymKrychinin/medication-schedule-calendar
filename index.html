@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Мій графік ліків</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20302b;
+      --muted: #78827d;
+      --line: #e8ebe5;
+      --paper: #fff;
+      --canvas: #f6f7f2;
+      --green: #32745c;
+      --green-dark: #245c48;
+      --green-soft: #e8f3ed;
+      --orange: #e9a45b;
+      --shadow: 0 16px 50px #25372c0d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1160px; margin: auto; padding: 34px 28px 56px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 15px; background: var(--green); color: white; font-size: 23px; box-shadow: 0 7px 18px #32745c30; }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -.5px; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .add-button { border: 0; border-radius: 12px; padding: 11px 16px; background: var(--green); color: white; font-weight: 650; box-shadow: 0 5px 14px #32745c25; }
+    .add-button:hover { background: var(--green-dark); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .8fr); gap: 22px; align-items: start; }
+    .card { background: var(--paper); border: 1px solid #eef0eb; border-radius: 20px; box-shadow: var(--shadow); }
+    .calendar { padding: 25px; }
+    .calendar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .month-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.5px; text-transform: capitalize; }
+    .month-nav { display: flex; align-items: center; gap: 8px; }
+    .nav-button, .today-button { min-width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
+    .nav-button { font-size: 20px; line-height: 1; }
+    .today-button { padding: 0 12px; color: var(--green); font-size: 13px; font-weight: 650; }
+    .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .weekdays { margin-bottom: 8px; color: var(--muted); text-align: center; font-size: 12px; font-weight: 650; }
+    .day { min-height: 72px; margin: 2px; padding: 8px 7px; border: 1px solid transparent; border-radius: 12px; color: var(--ink); background: transparent; text-align: left; position: relative; }
+    .day:hover { background: #f6f8f5; }
+    .day.outside { color: #b7bfba; }
+    .day.selected { background: var(--green-soft); border-color: #cee3d7; }
+    .day.today .day-number { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -4px 0; border-radius: 50%; background: var(--green); color: white; }
+    .day.selected.today .day-number { background: var(--green-dark); }
+    .day-number { font-size: 13px; font-weight: 600; }
+    .dots { display: flex; gap: 3px; margin-top: 12px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+    .dot.done { background: var(--green); }
+    .more-dot { color: var(--muted); font-size: 9px; line-height: 6px; }
+    .side { display: grid; gap: 18px; }
+    .dose-card { padding: 22px; }
+    .dose-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 17px; }
+    .dose-heading h2, .list-card h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .dose-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; text-transform: capitalize; }
+    .progress { flex: 0 0 auto; border-radius: 20px; padding: 5px 9px; color: var(--green); background: var(--green-soft); font-size: 12px; font-weight: 700; }
+    .dose-list { display: grid; gap: 9px; }
+    .dose { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 13px; padding: 12px; transition: background .15s, border-color .15s; }
+    .dose.completed { background: #f7faf7; border-color: #dcebe1; }
+    .dose input { width: 19px; height: 19px; flex: 0 0 auto; accent-color: var(--green); cursor: pointer; }
+    .dose-info { min-width: 0; flex: 1; }
+    .dose-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+    .dose-detail { color: var(--muted); font-size: 12px; }
+    .dose.completed .dose-name { color: #718079; text-decoration: line-through; }
+    .empty { padding: 24px 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    .empty-icon { margin-bottom: 8px; font-size: 25px; }
+    .list-card { padding: 20px 22px; }
+    .list-card h2 { margin-bottom: 13px; }
+    .medicine-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .medicine-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px; background: #fff4e8; }
+    .medicine-meta { min-width: 0; flex: 1; }
+    .medicine-meta strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .medicine-meta span { color: var(--muted); font-size: 11px; }
+    .delete-button { border: 0; background: transparent; color: #a0aaa4; font-size: 18px; }
+    .delete-button:hover { color: #b84d4d; }
+    .note { margin: 21px 3px 0; color: var(--muted); font-size: 12px; text-align: center; }
+    dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 20px; box-shadow: 0 25px 80px #17231d35; }
+    dialog::backdrop { background: #1d2b2580; backdrop-filter: blur(3px); }
+    .form-wrap { padding: 25px; }
+    .form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .form-head h2 { margin: 0; font-size: 19px; }
+    .close-button { border: 0; background: transparent; color: var(--muted); font-size: 23px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 650; }
+    .field input { width: 100%; padding: 10px 12px; border: 1px solid #dfe4de; border-radius: 10px; color: var(--ink); outline: none; }
+    .field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px #32745c18; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 21px; }
+    .cancel-button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
+    .save-button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--green); color: white; font-weight: 650; }
+    @media (max-width: 760px) {
+      .app { padding: 22px 15px 40px; }
+      header { margin-bottom: 22px; }
+      .layout { grid-template-columns: 1fr; }
+      .calendar { padding: 17px 12px; }
+      .day { min-height: 61px; padding: 6px 5px; }
+      .calendar-head { margin: 0 4px 17px; }
+    }
+    @media (max-width: 420px) {
+      .brand-mark { width: 39px; height: 39px; }
+      h1 { font-size: 17px; }
+      .brand p { font-size: 11px; }
+      .add-button { padding: 9px 11px; font-size: 13px; }
+      .day { min-height: 52px; }
+      .dots { margin-top: 8px; }
+      .month-title { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">＋</div>
+        <div><h1>Мій графік ліків</h1><p>Турбота про себе — крок за кроком</p></div>
+      </div>
+      <button class="add-button" id="open-form">＋ Додати ліки</button>
+    </header>
+    <div class="layout">
+      <section class="card calendar" aria-label="Календар прийому ліків">
+        <div class="calendar-head">
+          <h2 class="month-title" id="month-title"></h2>
+          <div class="month-nav">
+            <button class="nav-button" id="prev-month" aria-label="Попередній місяць">‹</button>
+            <button class="today-button" id="go-today">Сьогодні</button>
+            <button class="nav-button" id="next-month" aria-label="Наступний місяць">›</button>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
+        <div class="days" id="calendar-days"></div>
+      </section>
+      <aside class="side">
+        <section class="card dose-card">
+          <div class="dose-heading"><div><h2>Прийом ліків</h2><p id="selected-date"></p></div><span class="progress" id="progress">0 / 0</span></div>
+          <div class="dose-list" id="dose-list"></div>
+        </section>
+        <section class="card list-card"><h2>Мої ліки</h2><div id="medicine-list"></div></section>
+      </aside>
+    </div>
+    <p class="note">Дані зберігаються лише у цьому браузері на вашому пристрої.</p>
+  </main>
+
+  <dialog id="medicine-dialog">
+    <form class="form-wrap" id="medicine-form">
+      <div class="form-head"><h2>Додати ліки</h2><button class="close-button" type="button" id="close-form" aria-label="Закрити">×</button></div>
+      <div class="field"><label for="medicine-name">Назва ліків *</label><input id="medicine-name" name="name" required maxlength="60" placeholder="Наприклад, Вітамін D"></div>
+      <div class="field"><label for="medicine-dose">Дозування</label><input id="medicine-dose" name="dose" maxlength="40" placeholder="Наприклад, 1 таблетка"></div>
+      <div class="form-row">
+        <div class="field"><label for="medicine-time">Час прийому *</label><input id="medicine-time" name="time" type="time" required value="09:00"></div>
+        <div class="field"><label for="medicine-start">Почати з *</label><input id="medicine-start" name="start" type="date" required></div>
+      </div>
+      <div class="field"><label for="medicine-end">Завершити (необов’язково)</label><input id="medicine-end" name="end" type="date"></div>
+      <div class="form-actions"><button class="cancel-button" type="button" id="cancel-form">Скасувати</button><button class="save-button" type="submit">Зберегти</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'medication-calendar-v1';
+      const today = new Date();
+      const toKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const parseKey = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+      const monthFormatter = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'numeric' });
+      const dateFormatter = new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+      let state;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state = { medicines: Array.isArray(saved.medicines) ? saved.medicines : [], completed: saved.completed && typeof saved.completed === 'object' ? saved.completed : {} };
+      } catch { state = { medicines: [], completed: {} }; }
+      let selectedKey = toKey(today);
+      let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      const $ = id => document.getElementById(id);
+      const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const scheduledOn = (medicine, key) => key >= medicine.start && (!medicine.end || key <= medicine.end);
+      const medsFor = key => state.medicines.filter(m => scheduledOn(m, key)).sort((a, b) => a.time.localeCompare(b.time));
+
+      function renderCalendar() {
+        $('month-title').textContent = monthFormatter.format(visibleMonth);
+        const first = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+        const offset = (first.getDay() + 6) % 7;
+        const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
+        const days = $('calendar-days'); days.replaceChildren();
+        for (let i = 0; i < 42; i++) {
+          const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          const key = toKey(date);
+          const meds = medsFor(key);
+          const button = document.createElement('button');
+          button.type = 'button'; button.className = 'day';
+          if (date.getMonth() !== visibleMonth.getMonth()) button.classList.add('outside');
+          if (key === selectedKey) button.classList.add('selected');
+          if (key === toKey(today)) button.classList.add('today');
+          button.setAttribute('aria-label', `${dateFormatter.format(date)}${meds.length ? `, ${meds.length} заплановано` : ''}`);
+          const number = document.createElement('span'); number.className = 'day-number'; number.textContent = date.getDate(); button.append(number);
+          if (meds.length) {
+            const dots = document.createElement('span'); dots.className = 'dots'; dots.setAttribute('aria-hidden', 'true');
+            meds.slice(0, 4).forEach(m => { const dot = document.createElement('i'); dot.className = `dot${state.completed[key]?.[m.id] ? ' done' : ''}`; dots.append(dot); });
+            if (meds.length > 4) { const more = document.createElement('span'); more.className = 'more-dot'; more.textContent = `+${meds.length - 4}`; dots.append(more); }
+            button.append(dots);
+          }
+          button.addEventListener('click', () => { selectedKey = key; if (date.getMonth() !== visibleMonth.getMonth()) visibleMonth = new Date(date.getFullYear(), date.getMonth(), 1); render(); });
+          days.append(button);
+        }
+      }
+
+      function renderDoses() {
+        const date = parseKey(selectedKey);
+        $('selected-date').textContent = dateFormatter.format(date);
+        const meds = medsFor(selectedKey), completed = state.completed[selectedKey] || {};
+        const doneCount = meds.filter(m => completed[m.id]).length;
+        $('progress').textContent = `${doneCount} / ${meds.length}`;
+        const list = $('dose-list'); list.replaceChildren();
+        if (!meds.length) {
+          const empty = document.createElement('div'); empty.className = 'empty';
+          empty.innerHTML = '<div class="empty-icon" aria-hidden="true">☀️</div>На цей день ліків не заплановано.<br>Додайте ліки, щоб створити графік.'; list.append(empty); return;
+        }
+        meds.forEach(m => {
+          const label = document.createElement('label'); label.className = `dose${completed[m.id] ? ' completed' : ''}`;
+          const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = Boolean(completed[m.id]); checkbox.setAttribute('aria-label', `Відмітити прийом: ${m.name}`);
+          checkbox.addEventListener('change', () => { state.completed[selectedKey] ||= {}; state.completed[selectedKey][m.id] = checkbox.checked; persist(); render(); });
+          const info = document.createElement('span'); info.className = 'dose-info';
+          const name = document.createElement('span'); name.className = 'dose-name'; name.textContent = m.name;
+          const detail = document.createElement('span'); detail.className = 'dose-detail'; detail.textContent = `${m.time}${m.dose ? ` · ${m.dose}` : ''}`;
+          info.append(name, detail); label.append(checkbox, info); list.append(label);
+        });
+      }
+
+      function renderMedicines() {
+        const list = $('medicine-list'); list.replaceChildren();
+        if (!state.medicines.length) { const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Поки що список порожній.'; list.append(empty); return; }
+        state.medicines.slice().sort((a, b) => a.time.localeCompare(b.time)).forEach(m => {
+          const row = document.createElement('div'); row.className = 'medicine-row';
+          const icon = document.createElement('span'); icon.className = 'medicine-icon'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = '💊';
+          const meta = document.createElement('span'); meta.className = 'medicine-meta';
+          const title = document.createElement('strong'); title.textContent = m.name;
+          const desc = document.createElement('span'); desc.textContent = `${m.time}${m.dose ? ` · ${m.dose}` : ''}`;
+          meta.append(title, desc);
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-button'; remove.textContent = '×'; remove.setAttribute('aria-label', `Видалити ${m.name}`);
+          remove.addEventListener('click', () => { if (confirm(`Видалити «${m.name}» з графіку?`)) { state.medicines = state.medicines.filter(item => item.id !== m.id); Object.values(state.completed).forEach(day => delete day[m.id]); persist(); render(); } });
+          row.append(icon, meta, remove); list.append(row);
+        });
+      }
+      function render() { renderCalendar(); renderDoses(); renderMedicines(); }
+
+      const dialog = $('medicine-dialog');
+      const openDialog = () => { $('medicine-start').value = selectedKey; $('medicine-end').value = ''; $('medicine-form').reset(); $('medicine-time').value = '09:00'; $('medicine-start').value = selectedKey; dialog.showModal(); $('medicine-name').focus(); };
+      const closeDialog = () => dialog.close();
+      $('open-form').addEventListener('click', openDialog);
+      $('close-form').addEventListener('click', closeDialog);
+      $('cancel-form').addEventListener('click', closeDialog);
+      dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog(); });
+      $('medicine-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const medicine = { id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`), name: data.get('name').trim(), dose: data.get('dose').trim(), time: data.get('time'), start: data.get('start'), end: data.get('end') };
+        if (medicine.end && medicine.end < medicine.start) { $('medicine-end').setCustomValidity('Дата завершення має бути не раніше дати початку.'); $('medicine-end').reportValidity(); $('medicine-end').setCustomValidity(''); return; }
+        state.medicines.push(medicine); persist(); closeDialog(); render();
+      });
+      $('prev-month').addEventListener('click', () => { visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1); renderCalendar(); });
+      $('next-month').addEventListener('click', () => { visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1); renderCalendar(); });
+      $('go-today').addEventListener('click', () => { selectedKey = toKey(today); visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1); render(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
